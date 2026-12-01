@@ -1,0 +1,58 @@
+# Direction from the VOICEOOVER library
+
+Use the closest story situation below while staging. The direction column combines visible evidence and an editorial interpretation of how it helps a viewer follow the story. Audience psychology and retention were not measured.
+
+## Location continuity
+
+Choose a named physical location for each recurring interior or exterior. Store its set, fixed props, actor marks and optional solid bounds once in the plan. Props use the regular plan schema. Solid bounds are [minX,minY,minZ,maxX,maxY,maxZ]. Reference a mark by name in a beat's place map. Use numeric positions for a new mark after a scripted move. Keep adjacent dialogue and physical exchanges in one beat when a hand, held object or walking pose must survive the cut. Named locations preserve layout; a new beat still starts a new performance.
+
+~~~json
+{"locations":{"homeroom":{"set":"sunlit_classroom","marks":{"window_side":[0,-8,180],"aisle":[-6,1,180]}}},"beats":[{"location":"homeroom","place":{"lead":"aisle"},"text":"I stopped.","do":[]}]}
+~~~
+
+Build the location around the longest action. Place the two endpoints, the prop being handled, the other actor's standing space and the camera that must see contact. Check the route at avatar scale before dressing the space. Establish one identifiable landmark in an early shot and reuse it on the return. On a reverse angle inspect walls, ceilings and the floor under the lens. Fixed props that identify the room should stay visible whenever that part of the room is in frame.
+
+## Acting, cuts and sound
+
+For each beat write down what the character sees or hears, what they think it means, and the first behavior that reveals that belief. Use the verb `notice` with a visible target actor; it cues the head before a larger body turn. Add a face when the realization changes their expression. Use `half_wave` for a small tentative greeting and `wave` for an outgoing one. An exchange can use a continuing shot until the viewer needs information outside the frame.
+
+For a joke or secret, time the evidence and the reaction separately. Keep narration intelligible over ambience. Place each impact or mechanical sound at its contact frame. Leave quiet when a look is the payoff. Review muted first for cause and geography, then with voice to catch early reveals. For a travel cut give the viewer a departure, a matching direction or an arrival landmark. Save a whip for a sudden redirection of attention. For supernatural changes preserve an ordinary point of reference before, during and after the effect.
+
+## Source breakdown
+
+All 32 files were sampled near the opening and at quarter, halfway, three-quarter and ending positions. Audio columns give the 10th, median and 90th percentile RMS levels in dBFS across successive 200 ms windows over each entire file. These are mix measurements, not separate measurements of voice or music. Script context uses the local Shorts transcript collection and local automatic speech recognition for the MP4s. Music-heavy recognition, particularly for Ink Game, is unreliable. Visual-change candidates use four samples per second across the runtime. Camera travel, flashes and action can register, and matched cuts can escape detection. Do not infer an editing timer from that count.
+
+| Local file | Seconds | Audio dBFS | Change candidates | Environment and directing lesson |
+|---|---:|---|---:|---|
+| Angels And Demons 🪽 [ulZyQ-SYZao].mkv | 118.7 | -18.6 / -13.7 / -10.8 | 97 | Nursery — Follow the parent's glance into the crib and return to the original group. The feather gets meaning from the adults' reaction. |
+| Every Person Is Made Of A Certain Material 🤔📄🧱 [RwzXQlcAE8c].mkv | 99.3 | -24.2 / -20.3 / -17.8 | 58 | Civic building and street — Introduce contrasting materials against a common backdrop. When the paper character is vulnerable, the umbrella and its owner explain the relationship. |
+| Everyone Has A String On Their Back 🧶 [NY5Ma2qKmzM].mkv | 149.5 | -23.5 / -20.3 / -17.7 | 97 | Street to sky — Tilt from the child's back up the string. Return to street height before another character reacts. The viewer can trace what caused the movement. |
+| Fall World... 🌠 #shorts #roblox #viral [hHX5QBz-8Ko].mkv | 158.1 | -21.6 / -16.5 / -13.4 | 103 | Town square — Introduce the height marker alongside a body for scale. Return to that marker when the ranking changes. The family payoff needs a quieter view than the fall. |
+| Four Seas... 🌊 #shorts #roblox #viral [Y_o8x4Xe2mw].mkv | 165.0 | -20.5 / -16.0 / -13.3 | 140 | Coast and regional borders — Show the map before the child enters a region. Repeat its shoreline color at water level so movement between regions reads. |
+| Haunted Seat 😰 [w5GsZoLweG8].mkv | 93.9 | -17.4 / -13.7 / -10.5 | 61 | Classroom — At 2.6 s the girl's face and the object on the desk share the frame. Returning wide lets the audience see who occupies the forbidden seat. |
+| He could see everyone's true shadow  #viral  #roblox  #shorts [V84N7llVZoI].mkv | 55.5 | -19.1 / -14.8 / -12.9 | 57 | Bedroom and school — The anomalous shadow needs a readable surface, owner and light direction. Hold that relation through the cut before showing fear. |
+| I CHALLENGED The S-RANK Huntress Of My Academy As The WEAKEST And WON 720P.mp4 | 1855.2 | -26.4 / -19.6 / -16.1 | 621 | Academy arena — The spoken challenge sets up a rank disparity. Establish both opponents and arena boundaries. Reserve the reverse angle for the response. Later interiors need a new establishing view. |
+| I Confessed to My Crush on the World’s Biggest Rollercoaster💀 [tR5PnlH0jBo].mkv | 154.4 | -26.2 / -18.5 / -14.9 | 197 | Coaster — Show both riders, the track, the mechanical interruption, then their response. The clunk earns an insert. A spinning camera through the confession would obscure the reaction. |
+| If You Hug Someone You Swap Ages 🤯 [l4tJEtETx6M].mkv | 61.8 | -25.1 / -20.7 / -18.0 | 48 | Residential street — Hold the point of contact through the hug and swap. Keeping the house in the same position lets the audience compare the bodies. |
+| In This Town, the Train never stops 720P.mp4 | 483.6 | -25.3 / -18.0 / -14.9 | 169 | Train — Rail lines, the moving exterior and recurring car interiors explain the premise before exposition expands it. Keep movement outside visible through windows during static dialogue. |
+| In This Town, You Get 1,000,000 Steps 👣 [gHBRuoHok6s].mkv | 112.3 | -24.2 / -19.7 / -17.2 | 72 | Town street — Frame the counter on the moving body. Return to a wide view for the physical workaround so the viewer can see how the rule is obeyed. |
+| In this world everyone can see your lies  #roblox #shorts  #viral [tCxbrBltKHI].mkv | 75.8 | -17.4 / -13.9 / -12.2 | 58 | Classroom and street — Count, owner, witness. Stage these in that order, then let the witness revise an earlier judgment. |
+| In This World, Everyone Can See How Many People Love You ❤️  #roblox  #shorts  #viral [QZcwFjPHT3Y].mkv | 79.4 | -16.2 / -13.3 / -11.7 | 58 | Playground and lockers — Follow the character from public space to the quieter wall before the small heart count is shown. Isolation gives the number emotional weight. |
+| Ink Game - Roblox Animation.mp4 | 704.9 | -160.0 / -26.5 / -11.7 | 321 | Dark arena and corridors — Light separates silhouettes from a dark set. Give each moving group an entry and exit. Music dominates stretches of this file; pace a movement phrase across several shots. |
+| Line Of Sight 👁️ [27ElpHj_aDw].mkv | 150.7 | -26.3 / -21.2 / -17.5 | 122 | House entrance and street — Establish who can see whom before breaking the sight line. On the closing bedside beat the sustained gaze resolves the rule. |
+| MEETING MY ONLINE FRIEND... [917hQR18zk4].mkv | 34.0 | -19.7 / -14.3 / -11.2 | 30 | Two bedrooms — Match the phone insert to its owner and carry the conversation across the cut. Frame the first face-to-face meeting wider so the mistaken assumption can be seen. |
+| My baby sister won't take a BATH! [czARdNkFcIY].mkv | 45.8 | -21.0 / -17.3 / -13.7 | 43 | Home and bathroom — Follow the duck, the child and the tub in causal order. Keep the doorway readable when the child disappears. |
+| My brother CAN’T feel pain! 1080P.mp4 | 42.1 | -21.4 / -18.5 / -9.5 | 37 | Home, gym and street — The narration sets up increasingly absurd impacts. Show the incoming object, contact and its unexpected victim. Save time on repeated setups to make room for the final reversal. |
+| My dad came on my school field trip! 720P.mp4 | 44.6 | -20.5 / -16.8 / -13.9 | 55 | Bus and zoo — Show the father boarding, the seated passengers and the enclosure approach. The bus color and entry gate identify the move outdoors. Give the son's embarrassment its own beat. |
+| Our teacher LOST my homework! [zJm6LdFKeic].mkv | 48.7 | -21.7 / -17.0 / -13.4 | 43 | Classroom — Paper passes from student to teacher, then grades return. Keep a desk or door in adjacent shots; isolate the missing paper when suspicion begins. |
+| Pencils and Erasers ✏️ #roblox  #shorts  #viral [mb1fl3t1vCI].mkv | 152.7 | -17.4 / -13.1 / -10.7 | 129 | Town and colored groups — Establish both groups at the same scale. Show a mark changing the world, then the observer who understands its implication. |
+| The Most Boring Story 😴🌛 [R8sovjuG4Jo].mkv | 149.0 | -25.3 / -20.7 / -17.8 | 81 | Night exterior and bedroom — Moon, house, clock, sleeper. Keep the time and light source consistent whenever the room returns. |
+| The Ocean Pulls Back 🌊 [YC7kiScw35Q].mkv | 135.8 | -19.7 / -13.9 / -11.0 | 67 | Beach and exposed seabed — Use the same shore axis for the water retreat and its return. Contrast the large-scale change with a personal object and the closing warning. |
+| The three undos [3xi3lO73NDA].mkv | 58.6 | -26.7 / -20.5 / -17.3 | 44 | Street and game room — Establish the wrist dots before the undo. Repeat a previous composition after reversal and change the part the viewer is meant to notice. |
+| The Truck Saves Us From Zombies 🧟_♂️_2160p60.mp4 | 123.8 | -19.2 / -14.2 / -11.0 | 97 | Truck and ruined street — High street view locates the rescue route. Seat numbering makes scarcity visible. Connect the final choice to the same numbered place. |
+| Three Lives ❤️ [mnBWAVMBFSI].mkv | 144.8 | -26.2 / -20.7 / -17.6 | 124 | Town square — Establish the floating hearts above their owners and keep counters attached through travel. Hold the empty place long enough for the loss to register. |
+| Water And Fire Don't Mix ❌ [XgHrK-zRj2k].mkv | 126.9 | -19.8 / -14.0 / -11.0 | 67 | Divided landscape — Establish the boundary from above, then show crossings at actor height. Material changes need a visible source and an effect on a person. |
+| WE GOT LOCKED IN A ROOM... [P_ZVXFd4AuY].mkv | 61.4 | -19.2 / -14.0 / -11.0 | 57 | Utility room — Put the door, leads and obstacle in one view. Close-ups alternate embarrassment and suspicion. Return to the door when the outside voice changes the stakes. |
+| Whirlpool 🌀  #roblox  #viral  #shorts [sT745MzEEjQ].mkv | 141.0 | -18.0 / -14.6 / -12.0 | 86 | Water — Surface view shows swimmers. Overhead shows the vortex. Return to face height for the intimate reflection at the end. |
+| Your Pets Turn Into Humans 🐈 [xu4z7WQpH68].mkv | 101.6 | -20.5 / -14.1 / -10.8 | 74 | Birthday bedroom and school — Party banner and rabbit establish the birthday. The transformation precedes the reaction. Repeating the sleeping habit at school pays off recognition. |
+| Your Pets Turn Into Humans 🐈_720p.mp4 | 101.6 | -20.5 / -13.9 / -10.9 | 76 | Birthday bedroom and school — Second encode of the same story. The banner, rabbit, later school field and closing tree recur at the sampled timestamps. Count this story once when choosing a directing pattern. |
