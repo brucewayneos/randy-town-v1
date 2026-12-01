@@ -1,0 +1,17 @@
+{
+  "name": "my_crush",
+  "role": "my crush",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#EAB892",
+    "torso": "#EAB892",
+    "left_arm": "#EAB892",
+    "right_arm": "#EAB892",
+    "left_leg": "#EAB892",
+    "right_leg": "#EAB892"
+  },
+  "face": "assets/generated/faces_classic/happy.png",
+  "accessories": [],
+  "shirt": null,
+  "pants": null
+}
