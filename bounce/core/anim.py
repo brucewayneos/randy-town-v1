@@ -24,6 +24,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ease as E  # noqa: E402
+import faces as FACES  # noqa: E402
 
 GROUPS = ("root", "torso", "head", "larm", "rarm", "lleg", "rleg")
 CHANNELS = {
@@ -224,7 +225,9 @@ class Actor:
                 self._nospring.setdefault(cc, []).append((t0, t1))
 
     def face(self, t, name):
-        self.face_keys.append((t, name))
+        """Swap the face at t. The name is checked (aliases like "shocked" -> "shock" work; a name that is not a
+        face raises, it no longer silently shows the character's own face). "" or None = the character's own face."""
+        self.face_keys.append((t, FACES.resolve(name)))
         self.face_keys.sort()
 
     def show(self, t, on=True):
