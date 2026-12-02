@@ -20,6 +20,8 @@ Without "say", a quote in the text ("Fair," Mia said) is attributed when a cast 
 """
 import math
 import os
+import random
+import zlib
 import re
 import sys
 
@@ -41,7 +43,7 @@ LITTLE = {"a", "an", "the", "to", "of", "in", "on", "at", "and", "or", "but", "s
 ARM_VERBS = {"wave", "half_wave", "point", "pose", "hug", "slap", "shock", "crush_reaction", "give", "handover"}
 HELD_VERBS = {"hold", "carry", "eat", "draw", "selfie", "photo", "scoop", "ride"}   # the arm is busy for the whole beat
 
-MIN_NOD_GAP = 0.20            # s between two nods (a quick nod takes 4.5 fr)
+MIN_NOD_GAP = 0.26            # s between two nods (a quick nod takes 4.5 fr)
 POINT_GAP = 1.4               # s between two points of one speaker
 POINT_HOLD = 0.55             # s the arm stays out
 MAX_POINTS = 3                # per line
@@ -165,8 +167,14 @@ def lines_for(b, T0, actors):
 
 # ------------------------------------------------------------------ what the body does
 
+def _rng(line, salt=0):
+    return random.Random(zlib.crc32(("%s|%.2f|%d" % (line.who, line.t0, salt)).encode()))   # same on every run
+
+
 def _nod_beats(line):
-    """[(t, degrees)]: one nod per beat word. Strength from the word: content words and phrase ends are bigger."""
+    """[(t, degrees)]: a nod on SOME beat words, never a metronome. Strength comes from the word (content words and
+    phrase ends are bigger) and is varied; timing is jittered a few frames; some weak beats are skipped."""
+    rng = _rng(line)
     cand = []
     for k, (t0, t1, tok) in enumerate(line.words):
         w = _norm(tok)
@@ -180,8 +188,8 @@ def _nod_beats(line):
             strength += 0.1
         if k == 0:
             strength = max(strength, 0.6)
-        if strength >= 0.3:
-            cand.append((t0, min(1.0, strength)))
+        if strength >= 0.3 and (strength > 0.8 or rng.random() < 0.72):
+            cand.append((t0 + rng.uniform(-0.04, 0.035), min(1.0, strength * rng.uniform(0.7, 1.25))))
     kept = []
     for t, s in cand:
         if kept and t - kept[-1][0] < MIN_NOD_GAP:
@@ -189,7 +197,7 @@ def _nod_beats(line):
                 kept[-1] = (t, s)
             continue
         kept.append((t, s))
-    return [(t, 2.5 + 5.5 * s) for t, s in kept]
+    return [(max(0.0, t), 2.0 + 5.0 * s) for t, s in kept]
 
 
 def _point_times(line, listener_name):
@@ -201,7 +209,7 @@ def _point_times(line, listener_name):
         return [max(0.0, line.words[min(max(_index(v, n) - line.k0, 0), len(line.words) - 1)][0]) for v in line.point]
     lname = _norm(listener_name or "")
     times = [t0 for (t0, t1, tok) in line.words if _norm(tok) in ADDRESS or (lname and _norm(tok) == lname)]
-    if not times and line.t1 - line.t0 >= 1.0:
+    if not times and line.t1 - line.t0 >= 1.8 and _rng(line, 7).random() < 0.55:
         best = None
         for k, (t0, t1, tok) in enumerate(line.words):
             if k < len(line.words) // 2:
@@ -261,7 +269,16 @@ def apply(S, actors, lines, arm_busy=None, dur=None):
         a = actors[ln.who]
         for t, deg in _nod_beats(ln):
             A.nod(a, max(0.0, t - 0.03), deg=deg, quick=True, scene=S)
-    # 3. the hand goes to the person being talked to
+    for ln in lines:                                         # a thinking head: slow drift while a line is spoken
+        _wander(actors[ln.who], ln)
+    return talk
+
+
+def apply_points(S, actors, lines, arm_busy=None, dur=None):
+    """The hand goes to the person being talked to. Run AFTER the camera is cut: a point that would aim the arm at
+    the lens (camera behind the listener) is dropped, so a fist never fills the screen."""
+    arm_busy = arm_busy if arm_busy is not None else {}
+    dur = dur if dur is not None else S.duration
     for ln in lines:
         L = actors.get(ln.to) if ln.to else None
         if L is None:
@@ -272,9 +289,72 @@ def apply(S, actors, lines, arm_busy=None, dur=None):
                 continue
             if any(abs(t - e0) < 0.05 for e0, e1 in arm_busy.get(ln.who, ())):
                 continue
+            if _toward_lens(S, a, L, t, t + POINT_HOLD):
+                continue
             _point(S, a, L, t)
             arm_busy.setdefault(ln.who, []).append((t - 0.1, t + POINT_HOLD + 0.3))
-    return talk
+
+
+def _toward_lens(S, a, L, t0, t1):
+    """True if, at any time in t0..t1, the speaker->listener direction points at the camera (within ~60 deg), or the
+    camera is closer to the speaker than 4 studs."""
+    try:
+        S.prepare()
+    except Exception:
+        pass
+    ax, ay = a.value("root.x", t0), a.value("root.y", t0)
+    lx, ly = L.value("root.x", t0), L.value("root.y", t0)
+    d = math.hypot(lx - ax, ly - ay) or 1.0
+    v = ((lx - ax) / d, (ly - ay) / d)
+    for k in range(4):
+        t = t0 + (t1 - t0) * k / 3.0
+        cam = S.camera_at(t)
+        if cam is None:
+            continue
+        p = cam.sample(t)["pos"]
+        c = (p[0] - ax, p[1] - ay)
+        cd = math.hypot(*c) or 1.0
+        if cd < 4.0 or (v[0] * c[0] + v[1] * c[1]) / cd > 0.5:
+            return True
+    return False
+
+
+def _wander(a, ln):
+    """Slow, uneven head and shoulder drift while talking (two incommensurate sines, a different phase per line)."""
+    rng = _rng(ln, 3)
+    p1, p2, p3 = rng.uniform(0, 6.28), rng.uniform(0, 6.28), rng.uniform(0, 6.28)
+    f1, f2 = rng.uniform(0.55, 0.9), rng.uniform(1.1, 1.7)
+    t0, t1 = ln.t0 - 0.1, ln.t1 + 0.3
+
+    @a.layer
+    def _w(actor, t):
+        if not t0 <= t <= t1:
+            return {}
+        w = min(1.0, (t - t0) / 0.3, (t1 - t) / 0.3)
+        return {"head.tilt": w * (2.2 * math.sin(f1 * 6.28 * t + p1) + 0.8 * math.sin(f2 * 6.28 * t + p2)),
+                "head.turn": w * 1.6 * math.sin(f2 * 6.28 * t + p3),
+                "torso.roll": w * 0.9 * math.sin(f1 * 6.28 * t + p2)}
+
+
+def breathe(a, seed, t0=0.0, t1=1e9):
+    """Always-on life: breathing, weight shift, tiny head and arm drift. Every character, the whole beat."""
+    rng = random.Random(seed)
+    ph = [rng.uniform(0, 6.28) for _ in range(6)]
+    per = rng.uniform(3.4, 4.4)                                 # breath seconds
+
+    @a.layer
+    def _b(actor, t):
+        if t < t0 or t > t1:
+            return {}
+        w = min(1.0, (t - t0) / 0.4)
+        b = math.sin(6.28 * t / per + ph[0])
+        return {"torso.pitch": w * (0.9 * b + 0.5 * math.sin(6.28 * t / 7.3 + ph[1])),
+                "torso.roll": w * 1.1 * math.sin(6.28 * t / 5.9 + ph[2]),
+                "head.nod": w * (-0.9 * b + 1.2 * math.sin(6.28 * t / 4.7 + ph[3])),
+                "head.turn": w * 1.8 * math.sin(6.28 * t / 6.3 + ph[4]),
+                "head.tilt": w * 1.4 * math.sin(6.28 * t / 5.1 + ph[5]),
+                "arms.raise": w * 1.5 * (0.5 + 0.5 * b),
+                "arms.swing": w * 1.2 * math.sin(6.28 * t / 4.3 + ph[2])}
 
 
 def _point(S, a, L, t):

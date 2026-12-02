@@ -21,9 +21,10 @@ sys.path[:0] = [os.path.join(_B, "tools"), os.path.join(_B, "camera"), os.path.j
 import shots as C  # noqa: E402
 import shot_check as SC  # noqa: E402
 
+CLOSE = 0.66             # head-and-shoulders: hair never touches the top edge (the engine's 'close' is 0.85)
 CREEP = 0.11             # image scale gained as a shot settles
 MIN_CUT = 0.7            # s, shortest shot
-MAX_SHOT = 2.2           # s, longest a shot is held (the engine rule is 3 s; the skill cuts every ~1.5 s)
+MAX_SHOT = 1.7           # s, longest a shot is held (the engine rule is 3 s; the skill cuts every ~1.5 s)
 BAD = ("BACK", "BLOCK", "INSIDE", "EDGE", "TINY")
 SPREAD = (0, 25, -25, 50, -50, 80, -80, 115, -115, 150)     # azimuth tries, degrees away from the first choice
 
@@ -154,7 +155,7 @@ def direct(S, i, actors, lines, falls, walkers, reactions, dur, auto_table=None)
                 if _problems(S, c + 0.15, cam, [spk], cam.info.get("fg")):
                     S.cuts.pop()
                     cam = _try(S, c, t_end, [spk], lambda kw, spk=spk: C.shot(
-                        S, c, spk, size="close", height="chest", az=kw, move="push", amount=CREEP + 0.04),
+                        S, c, spk, size=CLOSE, height="chest", az=kw, move="push", amount=CREEP + 0.04),
                         _azs(15 * flip))
             elif idx % 3 == 2 or not first_of_line:
                 # two-shot: only the speaker must read; the listener may be 3/4 back
@@ -163,14 +164,14 @@ def direct(S, i, actors, lines, falls, walkers, reactions, dur, auto_table=None)
                     _azs(0))
             else:
                 cam = _try(S, c, t_end, [spk], lambda kw, spk=spk: C.shot(
-                    S, c, spk, size="close", height="chest", az=kw, move="push", amount=CREEP + 0.03),
+                    S, c, spk, size=CLOSE, height="chest", az=kw, move="push", amount=CREEP + 0.03),
                     _azs(15 * flip))
                 flip = -flip
             prev = (spk.name, c)
         elif ln:                                          # talking to nobody in particular: close on the speaker
             spk = actors[ln.who]
             cam = _try(S, c, t_end, [spk], lambda kw, spk=spk: C.shot(
-                S, c, spk, size="close", height="chest", az=kw, move="push", amount=CREEP + 0.03), _azs(12 * flip))
+                S, c, spk, size=CLOSE, height="chest", az=kw, move="push", amount=CREEP + 0.03), _azs(12 * flip))
             flip = -flip
         else:
             lis_ = None
@@ -180,7 +181,7 @@ def direct(S, i, actors, lines, falls, walkers, reactions, dur, auto_table=None)
                     lis_ = actors[last.to]
             if lis_ is not None:
                 cam = _try(S, c, t_end, [lis_], lambda kw, l=lis_: C.shot(
-                    S, c, l, size="close", height="chest", az=kw, move="push", amount=CREEP), _azs(-15 * flip))
+                    S, c, l, size=CLOSE, height="chest", az=kw, move="push", amount=CREEP), _azs(-15 * flip))
             else:
                 table = auto_table or [("medium", "chest", 20), ("wide", "chest", -35), ("close", "chest", 10),
                                        ("medium", "high", 35), ("medium", "chest", -30), ("wide", "chest", 35)]
@@ -190,7 +191,9 @@ def direct(S, i, actors, lines, falls, walkers, reactions, dur, auto_table=None)
                 subs = subj if isinstance(subj, list) else [subj]
                 if is_hook:
                     size = "medium"
-                move = "push" if is_hook or size == "close" else ("pull" if k == 0 and size == "wide" else "push")
+                close_ = size == "close"
+                size = CLOSE if close_ else size
+                move = "push" if is_hook or close_ else ("pull" if k == 0 and size == "wide" else "push")
                 cam = _try(S, c, t_end, subs, lambda kw, subj=subj, size=size, height=height, move=move,
                            is_hook=is_hook: C.shot(
                                S, c, subj, size=size, height=height, az=kw, move=move,

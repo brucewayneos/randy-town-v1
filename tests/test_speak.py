@@ -7,6 +7,7 @@ for sub in ("bounce/tools", "bounce/core", "bounce/moves", "bounce/camera"):
     sys.path.insert(0, os.path.join(ROOT, sub))
 import anim  # noqa: E402
 import speak as SP  # noqa: E402
+import shots as C  # noqa: E402
 
 
 def _beat():
@@ -36,9 +37,11 @@ def test_nods_and_point():
     b["say"] = [{"who": "mia", "to": "leo"}]
     lines = SP.lines_for(b, 0.0, actors)
     talk = SP.apply(S, actors, lines, {}, 3.0)
+    C.shot(S, 0.0, actors["leo"], size="medium", az=90)          # a camera that looks at both from the side
+    SP.apply_points(S, actors, lines, {}, 3.0)
     mia, leo = actors["mia"], actors["leo"]
     nods = [t for t, _ in SP._nod_beats(lines[0])]
-    assert len(nods) >= 3
+    assert len(nods) >= 2
     t = nods[0] + 0.1
     assert abs(mia.value("head.nod", t) - mia.value("head.nod", 0.0)) > 1.0
     assert len(talk["mia"]) == 5
@@ -52,7 +55,10 @@ def test_busy_arm_never_points():
     S, actors = _scene()
     b = _beat()
     b["say"] = [{"who": "mia", "to": "leo"}]
-    SP.apply(S, actors, SP.lines_for(b, 0.0, actors), {"mia": [(0.0, 3.0)]}, 3.0)
+    lines = SP.lines_for(b, 0.0, actors)
+    SP.apply(S, actors, lines, {"mia": [(0.0, 3.0)]}, 3.0)
+    C.shot(S, 0.0, actors["leo"], size="medium", az=90)
+    SP.apply_points(S, actors, lines, {"mia": [(0.0, 3.0)]}, 3.0)
     assert abs(actors["mia"].value("rarm.swing", 0.55)) < 1.0
 
 
@@ -70,3 +76,28 @@ def test_director_dialogue_covers_and_reads():
     assert n >= 2 and "ots" in kinds
     assert SC.check(S) == []
     assert all(b - a <= 2.3 for (a, _), (b, _) in zip(sorted(S.cuts, key=lambda c: c[0]), sorted(S.cuts, key=lambda c: c[0])[1:]))
+
+
+def test_no_point_at_the_lens():
+    S, actors = _scene()
+    b = _beat()
+    b["say"] = [{"who": "mia", "to": "leo"}]
+    lines = SP.lines_for(b, 0.0, actors)
+    SP.apply(S, actors, lines, {}, 3.0)
+    C.ots(S, 0.0, actors["mia"], over=actors["leo"], side="right", size=0.55)   # the camera is behind the listener
+    SP.apply_points(S, actors, lines, {}, 3.0)
+    m = actors["mia"]
+    assert max(m.value("rarm.swing", t / 10.0) for t in range(30)) < 20 and max(m.value("larm.swing", t / 10.0) for t in range(30)) < 20
+
+
+def test_nods_are_not_a_metronome():
+    S, actors = _scene()
+    b = _beat()
+    b["say"] = [{"who": "mia", "to": "leo"}]
+    ln = SP.lines_for(b, 0.0, actors)[0]
+    ln.words = [(0.2 + 0.4 * k, 0.5 + 0.4 * k, w) for k, w in enumerate("Right, so you really broke my new phone, again!".split())]
+    n = SP._nod_beats(ln)
+    assert n == SP._nod_beats(ln)                       # the same on every run (segments render in separate processes)
+    assert len(n) >= 3
+    gaps = [round(b2[0] - a[0], 3) for a, b2 in zip(n, n[1:])]
+    assert len(set(gaps)) == len(gaps) and len({round(d, 1) for _, d in n}) > 1

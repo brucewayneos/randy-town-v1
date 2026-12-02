@@ -944,6 +944,8 @@ def build_beat(plan, i):
         speech = SP.lines_for(b, T0, actors)
         talk = SP.apply(S, actors, speech, arm_busy, dur)
     for k, (nm, a) in enumerate(sorted(actors.items())):
+        if not b.get("no_idle"):
+            SP.breathe(a, 31 * i + k)
         FACES.finalize(a, dur, talk=talk.get(nm, ()), blink=not b.get("no_blink"), seed=100 * i + k)
     # shots
     group = list(actors.values())
@@ -1045,6 +1047,8 @@ def build_beat(plan, i):
             _auto_shots(S, i, group, falls, walkers, reactions, dur)
         else:
             DIR.direct(S, i, actors, speech, falls, walkers, reactions, dur, AUTO)
+    if speech:
+        SP.apply_points(S, actors, speech, arm_busy, dur)
     return S
 
 
