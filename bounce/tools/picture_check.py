@@ -15,6 +15,7 @@ VOCAB = json.load(open(os.path.join(HERE, "..", "core", "picture_words.json"), e
 import sys  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, "..", "core"))
 import propinfo  # noqa: E402
+import faces as FACES  # noqa: E402
 RENDERABLE_HELD = set(propinfo.HAND)            # hand items the renderer builds (proplib + phone/camera)
 
 
@@ -41,7 +42,10 @@ def _evidence(b):
         if v == "photo":
             ev.add("held:" + d.get("item", "camera"))
         if d.get("face"):
-            ev.add("face:" + d["face"])
+            try:
+                ev.add("face:" + FACES.resolve(d["face"]))
+            except ValueError:
+                ev.add("face:" + d["face"])
         if v == "sit" and str(d.get("on", "")).startswith("swing"):
             ev.update({"verb:swing", "prop:swing"})
         if v == "sleep":

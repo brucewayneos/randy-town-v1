@@ -250,7 +250,7 @@ def check(S, fps=12):
             continue
         seen = set()
         for subj in subs:                       # every subject of a group shot must read (face, not blocked)
-            others = [a for a in cast if a is not subj]
+            others = [a for a in cast if a is not subj and a is not info.get("fg")]   # an OTS shoulder is meant
             for t in (min(t1 - 0.02, t0 + 0.15), (t0 + t1) / 2):
                 for m in _shot_problems(S, t, cam, subj, others):
                     if len(subs) > 1 and m.startswith(("TINY", "EDGE: %s's head is at" % subj.name)):

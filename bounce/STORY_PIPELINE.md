@@ -241,6 +241,28 @@ actor and the distance to the camera.
 - **Sound balance:** effects calibrated to peak about 5 dB over the voice RMS. Footsteps are light (walk 0.14), the
   music bed is 21 dB under the voice, ambience 26-34 dB under. Effects support the voice and never compete with it.
 
+### Talking, faces and the camera director (v4, branch feature/skill-camera-faces-talk)
+
+**Speaking (moves/speak.py, automatic).** When a beat has word timings, every speech line plays like this:
+the speaker looks at the listener (the body turns too when they stand side-on), the head **nods on the beats of the
+words** (small on little words, bigger on stressed words and at the end of a phrase), the arm nearest the listener
+**points at them** on "you", their name, or the strongest word of a long line, then goes back down, the mouth opens on
+every word, and the listener looks back at the speaker. Hand-held items and arm verbs (wave, hug, give...) keep the arm.
+Who is talking: a quote with a speech verb and a cast name (`"Leo, run!" Mia yelled.`), or say it yourself in the beat:
+`"say": [{"who": "mia", "to": "leo", "from": "w0", "until": "w4", "point": ["w0"], "nod": true}]`.
+Off switches: `"no_speak": true` on a beat, `"point": false` / `"nod": false` on a line.
+
+**Faces (core/faces.py, tools/fix_faces.py).** Names are checked (typos raise with a suggestion; "shocked" means
+"shock"). Brows on angry/sad faces were swapped and are fixed. Each generated face has `_talk` (open mouth) and
+`_blink` variants; blinks every 2.5-4 s. A mood carries over a cut; reactions (shock, scream...) relax.
+`python tools/fix_faces.py --check` fails if any brows are wrong.
+
+**Camera director (camera/director.py, automatic).** Replaces the fixed rotation of angles. Dialogue =
+over-the-shoulder on the speaker -> close -> two-shot, with a listener close-up after a line; long lines get a second
+cut on a phrase end; every shot creeps in 8-14 %; cuts every 2.2 s at most; each shot is tried against the `check`
+rules (BACK, BLOCK, INSIDE, EDGE, TINY) and the first angle that reads is used. Old behaviour: `"camera": "legacy"` in
+plan.json or `CAMERA=legacy`. Hand-written `shots` still win.
+
 ### Plan features added for cold_turkey (2026-11-18)
 
 - **Turkeys / creatures:** `"turkeys": [{"id", "at": [x, y, yaw] | actor, "walk": [["w4", x, y]], "speed",

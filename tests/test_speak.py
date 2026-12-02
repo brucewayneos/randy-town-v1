@@ -17,8 +17,8 @@ def _beat():
 
 def _scene():
     S = anim.Scene("t", duration=3.0, set_name="baseplate")
-    mia = S.actor("mia", avatar="mia", x=2.5, y=0.0, yaw=-90)
-    leo = S.actor("leo", avatar="leo", x=-2.5, y=0.0, yaw=90)
+    mia = S.actor("mia", avatar="mia", x=2.5, y=0.0, yaw=90)
+    leo = S.actor("leo", avatar="leo", x=-2.5, y=0.0, yaw=-90)
     return S, {"mia": mia, "leo": leo}
 
 
@@ -54,3 +54,19 @@ def test_busy_arm_never_points():
     b["say"] = [{"who": "mia", "to": "leo"}]
     SP.apply(S, actors, SP.lines_for(b, 0.0, actors), {"mia": [(0.0, 3.0)]}, 3.0)
     assert abs(actors["mia"].value("rarm.swing", 0.55)) < 1.0
+
+
+def test_director_dialogue_covers_and_reads():
+    import director as D
+    import shot_check as SC
+    S, actors = _scene()
+    S.aspect = 9 / 16
+    b = _beat()
+    b["say"] = [{"who": "mia", "to": "leo", "from": 0, "until": 2}, {"who": "leo", "to": "mia", "from": 3, "until": 4}]
+    lines = SP.lines_for(b, 0.0, actors)
+    SP.apply(S, actors, lines, {}, 3.0)
+    n = D.direct(S, 1, actors, lines, [], [], [], 3.0)
+    kinds = [c.info["kind"] for _, c in sorted(S.cuts, key=lambda c: c[0])]
+    assert n >= 2 and "ots" in kinds
+    assert SC.check(S) == []
+    assert all(b - a <= 2.3 for (a, _), (b, _) in zip(sorted(S.cuts, key=lambda c: c[0]), sorted(S.cuts, key=lambda c: c[0])[1:]))

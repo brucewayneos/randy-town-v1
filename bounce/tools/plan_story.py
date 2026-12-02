@@ -55,6 +55,7 @@ import setinfo  # noqa: E402
 import propinfo  # noqa: E402
 import use as U  # noqa: E402
 import speak as SP  # noqa: E402
+import director as DIR  # noqa: E402
 import faces as FACES  # noqa: E402
 
 F = anim.F30
@@ -492,6 +493,17 @@ def build_beat(plan, i):
         if name in actors:
             actors[name].fly_start = float(h)
             fly_to(actors[name], 0.0, float(h), 0.0)
+    for name, a in actors.items():                        # the mood carries over a cut (reactions relax to the own face)
+        for j in range(i - 1, -1, -1):
+            last = [d for d in plan.p["beats"][j].get("do", []) if d.get("who") == name and d.get("face")]
+            if last:
+                try:
+                    mood = FACES.resolve(last[-1]["face"])
+                except ValueError:
+                    break
+                if mood and FACES.base(mood) not in FACES.TRANSIENT:
+                    a.face(0.0, mood)
+                break
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
@@ -927,9 +939,10 @@ def build_beat(plan, i):
             arm_busy.setdefault(d["who"], []).append((0.0, dur))
         elif d["do"] in SP.ARM_VERBS:
             arm_busy.setdefault(d["who"], []).append((t0 - 0.2, t0 + float(d.get("hold", 1.5)) + 0.6))
-    talk = {}
+    talk, speech = {}, []
     if b.get("_wt") and b.get("_we") and not b.get("no_speak"):
-        talk = SP.apply(S, actors, SP.lines_for(b, T0, actors), arm_busy, dur)
+        speech = SP.lines_for(b, T0, actors)
+        talk = SP.apply(S, actors, speech, arm_busy, dur)
     for k, (nm, a) in enumerate(sorted(actors.items())):
         FACES.finalize(a, dur, talk=talk.get(nm, ()), blink=not b.get("no_blink"), seed=100 * i + k)
     # shots
@@ -1028,7 +1041,10 @@ def build_beat(plan, i):
     elif any(action.get("do") == "window_jump" for action in b.get("do", [])):
         _window_shot(S, 0)
     else:
-        _auto_shots(S, i, group, falls, walkers, reactions, dur)
+        if plan.p.get("camera") == "legacy" or os.environ.get("CAMERA") == "legacy":
+            _auto_shots(S, i, group, falls, walkers, reactions, dur)
+        else:
+            DIR.direct(S, i, actors, speech, falls, walkers, reactions, dur, AUTO)
     return S
 
 
