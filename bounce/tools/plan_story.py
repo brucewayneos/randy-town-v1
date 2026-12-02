@@ -54,6 +54,8 @@ import crowd  # noqa: E402
 import setinfo  # noqa: E402
 import propinfo  # noqa: E402
 import use as U  # noqa: E402
+import speak as SP  # noqa: E402
+import faces as FACES  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -98,6 +100,7 @@ class Plan:
         for b in beats:
             bw = _words(b["text"])
             b["_wt"] = []
+            b["_we"] = []                          # word end times (speech windows, talking mouth)
             for w in bw:
                 # tolerate small mismatches: search forward a few words for the same word
                 j = k
@@ -106,6 +109,7 @@ class Plan:
                 if j >= len(words) or _norm(words[j]) != _norm(w):
                     j = min(k, len(words) - 1)
                 b["_wt"].append(times[j][0])
+                b["_we"].append(times[j][1] if len(times[j]) > 1 else times[j][0] + 0.3)
                 k = j + 1
         for i, b in enumerate(beats):
             t0 = 0.0 if i == 0 else b["_wt"][0]
@@ -913,6 +917,21 @@ def build_beat(plan, i):
         bus_pass(S, at(b["bus"]), direction=b.get("bus_dir", 1))
     for name, tt, g in b.get("sfx", []):
         S.effect(at(tt), "sfx", name=name, gain=g)
+    # speaking: eye contact, nods on the word beats, a point at the listener, the talking mouth, blinks
+    arm_busy = {}
+    for d in b.get("do", []):
+        if "who" not in d:
+            continue
+        t0 = at(d.get("at", 0.0))
+        if d["do"] in SP.HELD_VERBS:
+            arm_busy.setdefault(d["who"], []).append((0.0, dur))
+        elif d["do"] in SP.ARM_VERBS:
+            arm_busy.setdefault(d["who"], []).append((t0 - 0.2, t0 + float(d.get("hold", 1.5)) + 0.6))
+    talk = {}
+    if b.get("_wt") and b.get("_we") and not b.get("no_speak"):
+        talk = SP.apply(S, actors, SP.lines_for(b, T0, actors), arm_busy, dur)
+    for k, (nm, a) in enumerate(sorted(actors.items())):
+        FACES.finalize(a, dur, talk=talk.get(nm, ()), blink=not b.get("no_blink"), seed=100 * i + k)
     # shots
     group = list(actors.values())
     S.aspect = C.ASPECT
